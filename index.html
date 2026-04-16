@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pesquisa · Manutenção Mecânica Salvador</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --navy: #00205e;
+  --blue: #0126fb;
+  --grad: linear-gradient(90deg, #00205e, #00205e 40%, #0126fb);
+  --white: #ffffff;
+  --off: #f0f4ff;
+  --text: #0a0f2e;
+  --muted: #5a6a9a;
+  --card: rgba(255,255,255,0.07);
+  --radius: 20px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: #f0f4ff;
+  color: var(--text);
+  overflow-x: hidden;
+}
+
+/* ── NAV ── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  background: rgba(0,32,94,0.95);
+  backdrop-filter: blur(12px);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 2.5rem; height: 60px;
+  border-bottom: 1px solid rgba(1,38,251,0.3);
+}
+.nav-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 15px; color: white; letter-spacing: 0.04em; }
+.nav-links { display: flex; gap: 2rem; }
+.nav-links a {
+  color: rgba(255,255,255,0.65); text-decoration: none; font-size: 13px; font-weight: 500;
+  transition: color .2s;
+}
+.nav-links a:hover { color: white; }
+
+/* ── HERO ── */
+.hero {
+  min-height: 100vh;
+  background: var(--grad);
+  position: relative;
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  text-align: center;
+  padding: 6rem 2rem 8rem;
+  overflow: hidden;
+}
+.hero-wave {
+  position: absolute; bottom: -2px; left: 0; width: 100%;
+}
+.hero-bg-circle {
+  position: absolute; border-radius: 50%;
+  background: rgba(1,38,251,0.18);
+  animation: float 8s ease-in-out infinite;
+}
+.hero-bg-circle:nth-child(1) { width: 500px; height: 500px; top: -150px; right: -100px; animation-delay: 0s; }
+.hero-bg-circle:nth-child(2) { width: 300px; height: 300px; bottom: 80px; left: -80px; animation-delay: -3s; }
+@keyframes float { 0%,100%{ transform: translateY(0); } 50%{ transform: translateY(-30px); } }
+
+.hero-tag {
+  display: inline-block;
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.3);
+  color: white; font-size: 12px; font-weight: 500;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  padding: 6px 18px; border-radius: 100px; margin-bottom: 1.5rem;
+}
+.hero h1 {
+  font-family: 'Syne', sans-serif; font-weight: 800;
+  font-size: clamp(2.4rem, 6vw, 4.2rem);
+  color: white; line-height: 1.1; margin-bottom: 1.2rem; max-width: 800px;
+}
+.hero h1 span { color: rgba(180,210,255,0.9); }
+.hero p {
+  color: rgba(255,255,255,0.72); font-size: 16px; font-weight: 300;
+  max-width: 520px; line-height: 1.7; margin-bottom: 2.5rem;
+}
+.hero-stats {
+  display: flex; gap: 2.5rem; flex-wrap: wrap; justify-content: center;
+}
+.hero-stat {
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 14px; padding: 1rem 1.6rem; text-align: center;
+  backdrop-filter: blur(6px);
+}
+.hero-stat strong {
+  display: block; font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800; color: white;
+}
+.hero-stat span { font-size: 12px; color: rgba(255,255,255,0.65); letter-spacing: 0.05em; text-transform: uppercase; }
+
+/* ── SECTIONS ── */
+section { padding: 6rem 2rem; position: relative; }
+.section-inner { max-width: 1100px; margin: 0 auto; }
+.section-label {
+  font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 700;
+  letter-spacing: 0.18em; text-transform: uppercase; color: var(--blue);
+  margin-bottom: 0.6rem;
+}
+.section-title {
+  font-family: 'Syne', sans-serif; font-size: clamp(1.6rem, 3.5vw, 2.4rem); font-weight: 800;
+  color: var(--navy); line-height: 1.2; margin-bottom: 0.6rem;
+}
+.section-sub { font-size: 15px; color: var(--muted); max-width: 540px; line-height: 1.65; margin-bottom: 3rem; }
+
+/* ── WAVE DIVIDERS ── */
+.wave-dark { background: var(--navy); }
+.wave-light { background: #f0f4ff; }
+
+/* ── INSIGHT CARDS ── */
+.insight-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem; margin-bottom: 3rem; }
+.insight-card {
+  background: white; border-radius: var(--radius);
+  padding: 1.5rem; border: 1px solid rgba(1,38,251,0.1);
+  position: relative; overflow: hidden;
+  transition: transform .25s, box-shadow .25s;
+}
+.insight-card:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(0,32,94,0.12); }
+.insight-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: var(--grad);
+}
+.insight-card .ic-num {
+  font-family: 'Syne', sans-serif; font-size: 2.4rem; font-weight: 800; color: var(--navy);
+  line-height: 1;
+}
+.insight-card .ic-label { font-size: 13px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+.insight-card .ic-desc { font-size: 14px; color: var(--text); margin-top: 10px; line-height: 1.55; }
+
+/* ── CHART BLOCK ── */
+.chart-block {
+  background: white; border-radius: var(--radius);
+  padding: 2rem 2.5rem; border: 1px solid rgba(1,38,251,0.08);
+  margin-bottom: 2rem;
+}
+.chart-block h3 { font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+.chart-block .ch-sub { font-size: 13px; color: var(--muted); margin-bottom: 1.5rem; }
+.chart-wrap { position: relative; width: 100%; }
+
+/* ── TABS ── */
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 2rem; }
+.tab-btn {
+  background: white; border: 1.5px solid rgba(1,38,251,0.2);
+  color: var(--navy); font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500;
+  padding: 8px 18px; border-radius: 100px; cursor: pointer;
+  transition: all .2s;
+}
+.tab-btn:hover { border-color: var(--blue); color: var(--blue); }
+.tab-btn.active { background: var(--grad); color: white; border-color: transparent; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* ── DARK SECTION ── */
+.dark-section {
+  background: var(--grad); color: white; position: relative; overflow: hidden;
+}
+.dark-section .section-title { color: white; }
+.dark-section .section-sub { color: rgba(255,255,255,0.65); }
+.dark-section .section-label { color: rgba(180,210,255,0.9); }
+.dark-section .chart-block {
+  background: rgba(255,255,255,0.08);
+  border-color: rgba(255,255,255,0.15);
+}
+.dark-section .chart-block h3 { color: white; }
+.dark-section .chart-block .ch-sub { color: rgba(255,255,255,0.55); }
+.dark-section .tab-btn {
+  background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.25); color: white;
+}
+.dark-section .tab-btn.active { background: rgba(255,255,255,0.25); border-color: rgba(255,255,255,0.5); }
+.dark-section .insight-card {
+  background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.15);
+}
+.dark-section .insight-card .ic-num { color: white; }
+.dark-section .insight-card .ic-label { color: rgba(255,255,255,0.55); }
+.dark-section .insight-card .ic-desc { color: rgba(255,255,255,0.85); }
+
+/* ── DECORATIVE WAVES SVG BG ── */
+.geo-waves {
+  position: absolute; pointer-events: none; opacity: 0.08;
+}
+
+/* ── LEGEND ── */
+.legend { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 1rem; }
+.leg-item { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--muted); }
+.leg-dot { width: 11px; height: 11px; border-radius: 2px; flex-shrink: 0; }
+.dark-section .leg-item { color: rgba(255,255,255,0.65); }
+
+/* ── FOOTER ── */
+footer {
+  background: #00123a; color: rgba(255,255,255,0.45); text-align: center;
+  font-size: 12px; padding: 1.5rem;
+}
+
+/* ── SCROLL REVEAL ── */
+.reveal { opacity: 0; transform: translateY(28px); transition: opacity .6s ease, transform .6s ease; }
+.reveal.visible { opacity: 1; transform: none; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">MECA · PESQUISA</div>
+  <div class="nav-links">
+    <a href="#celular">Celular × Idade</a>
+    <a href="#renda">Renda × Pagamento</a>
+    <a href="#receios">Receios × Gênero</a>
+    <a href="#confianca">Confiança × Gênero</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg-circle"></div>
+  <div class="hero-bg-circle"></div>
+  <div class="hero-tag">Pesquisa de mercado · Salvador, BA</div>
+  <h1>Serviços de manutenção<br><span>mecânica sob demanda</span></h1>
+  <p>Análise de cruzamentos entre perfil demográfico e comportamento de consumo de 107 respondentes motoristas em Salvador.</p>
+  <div class="hero-stats">
+    <div class="hero-stat"><strong>107</strong><span>respondentes</span></div>
+    <div class="hero-stat"><strong>4</strong><span>cruzamentos</span></div>
+    <div class="hero-stat"><strong>54%</strong><span>confortáveis no celular</span></div>
+    <div class="hero-stat"><strong>54%</strong><span>têm receio de segurança</span></div>
+  </div>
+  <svg class="hero-wave" viewBox="0 0 1440 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M0,60 C360,100 1080,20 1440,60 L1440,90 L0,90 Z" fill="#f0f4ff"/>
+  </svg>
+</section>
+
+<!-- SECTION 1: CELULAR × FAIXA ETÁRIA -->
+<section id="celular">
+  <svg class="geo-waves" style="top:0;right:0;width:400px" viewBox="0 0 400 300">
+    <path d="M400,0 Q200,150 400,300" stroke="#0126fb" stroke-width="80" fill="none"/>
+    <path d="M400,0 Q250,120 400,240" stroke="#00205e" stroke-width="40" fill="none"/>
+  </svg>
+  <div class="section-inner">
+    <div class="section-label reveal">Cruzamento 01 · Q12 × Q22</div>
+    <h2 class="section-title reveal">Conforto em contratar<br>pelo celular × Faixa etária</h2>
+    <p class="section-sub reveal">Como a disposição para usar o smartphone varia entre as gerações de motoristas salvadorenses?</p>
+
+    <div class="insight-grid">
+      <div class="insight-card reveal">
+        <div class="ic-num">70%</div>
+        <div class="ic-label">26–35 anos dizem "Sim"</div>
+        <div class="ic-desc">A faixa mais jovem-adulta é a mais receptiva ao serviço digital — 23 de 33 respondentes afirmaram conforto total.</div>
+      </div>
+      <div class="insight-card reveal">
+        <div class="ic-num">56%</div>
+        <div class="ic-label">18–25 anos respondem "Às vezes"</div>
+        <div class="ic-desc">A geração mais jovem surpreende com ambivalência, possivelmente por insegurança em transações financeiras.</div>
+      </div>
+      <div class="insight-card reveal">
+        <div class="ic-num">67%</div>
+        <div class="ic-label">65+ respondem "Não"</div>
+        <div class="ic-desc">O grupo 65+ é o mais resistente: nenhum respondeu "Sim" e 2 de 3 disseram não se sentir confortáveis.</div>
+      </div>
+      <div class="insight-card reveal">
+        <div class="ic-num">54%</div>
+        <div class="ic-label">Total geral "Sim"</div>
+        <div class="ic-desc">Mais da metade dos entrevistados já está pronto para contratar pelo celular — base sólida para aquisição digital.</div>
+      </div>
+    </div>
+
+    <div class="tabs reveal" id="tabs1">
+      <button class="tab-btn active" data-tab="t1a">Barras empilhadas %</button>
+      <button class="tab-btn" data-tab="t1b">Contagens absolutas</button>
+    </div>
+
+    <div id="t1a" class="tab-panel active">
+      <div class="chart-block reveal">
+        <h3>Distribuição percentual por faixa etária</h3>
+        <div class="ch-sub">Proporção de cada resposta dentro de cada grupo etário (n=107)</div>
+        <div class="legend">
+          <span class="leg-item"><span class="leg-dot" style="background:#0126fb"></span>Sim</span>
+          <span class="leg-item"><span class="leg-dot" style="background:#6ea8fe"></span>Às vezes</span>
+          <span class="leg-item"><span class="leg-dot" style="background:#b0c4f8"></span>Não</span>
+        </div>
+        <div class="chart-wrap" style="height:320px"><canvas id="c1a" role="img" aria-label="Barras empilhadas percentuais Q12 × Q22"></canvas></div>
+      </div>
+    </div>
+    <div id="t1b" class="tab-panel">
+      <div class="chart-block reveal">
+        <h3>Contagens absolutas por faixa etária</h3>
+        <div class="ch-sub">Número de respondentes por resposta e grupo (n=107)</div>
+        <div class="legend">
+          <span class="leg-item"><span class="leg-dot" style="background:#0126fb"></span>Sim</span>
+          <span class="leg-item"><span class="leg-dot" style="background:#6ea8fe"></span>Às vezes</span>
+          <span class="leg-item"><span class="leg-dot" style="background:#b0c4f8"></span>Não</span>
+        </div>
+        <div class="chart-wrap" style="height:320px"><canvas id="c1b" role="img" aria-label="Barras agrupadas absolutas Q12 × Q22"></canvas></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WAVE -->
+<svg viewBox="0 0 1440 60" xmlns="http://www.w3.org/2000/svg" style="display:block;background:#f0f4ff;margin-bottom:-1px">
+  <path d="M0,30 C480,80 960,0 1440,30 L1440,60 L0,60 Z" fill="#00205e"/>
+</svg>
+
+<!-- SECTION 2: RENDA × QUANTO PAGARIA -->
+<section id="renda" class="dark-section">
+  <svg class="geo-waves" style="bottom:0;left:0;width:500px;opacity:0.06" viewBox="0 0 500 400">
+    <ellipse cx="0" cy="400" rx="350" ry="280" stroke="white" stroke-width="60" fill="none"/>
+    <ellipse cx="0" cy="400" rx="220" ry="160" stroke="white" stroke-width="30" fill="none"/>
+  </svg>
+  <div class="section-inner">
+    <div class="section-label reveal">Cruzamento 02 · Q17 × Q19</div>
+    <h2 class="section-title reveal">Quanto pagaria<br>× Faixa de renda</h2>
+    <p class="section-sub reveal">A disposição a pagar por praticidade e economia de tempo segue o nível de renda dos motoristas?</p>
+
+    <div class="insight-grid">
+      <div class="insight-card reveal">
+        <div class="ic-num">36%</div>
+        <div class="ic-label">Pagariam "um pouco mais"</div>
+        <div class="ic-desc">A opção mais popular — 38 de 107 aceitam pagar levemente acima do preço regular pela conveniência.</div>
+      </div>
+      <div class="insight-card reveal">
+        <div class="ic-num">33%</div>
+        <div class="ic-label">Classe D (5–10 SM) pagaria mais</div>
+        <div class="ic-desc">A maior faixa (33 respondentes) mostra que a classe intermediária é o público com maior volume e abertura a pagar.</div>
+      </div>
+      <div class="insight-card reveal">
+        <div class="ic-num">39%</div>
+        <div class="ic-label">Renda alta "Pagaria mais, desde que fosse"</div>
+        <div class="ic-desc">Acima de 15 SMs, 7 de 20 (35%) aceitam pagar mais se houver qualidade — preço não é barreira principal.</div>
+      </div>
+      <div class="insight-card reveal">
+        <div class="ic-num">25%</div>
+        <div class="ic-label">"Depende do tipo de serviço"</div>
+        <div class="ic-desc">27 respondentes condicionam o pagamento ao tipo de serviço — oportunidade para pacotes e precificação diferenciada.</div>
+      </div>
+    </div>
+
+    <div class="tabs reveal" id="tabs2">
+      <button class="tab-btn active" data-tab="t2a">Por renda</button>
+      <button class="tab-btn" data-tab="t2b">Visão geral</button>
+    </div>
+    <div id="t2a" class="tab-panel active">
+      <div class="chart-block reveal">
+        <h3>Disposição a pagar por faixa de renda</h3>
+        <div class="ch-sub">Contagens absolutas (n=107)</div>
+        <div class="legend">
+          <span class="leg-item"><span class="leg-dot" style="background:#60a5fa"></span>Depende do tipo</span>
+          <span class="leg-item"><span class="leg-dot" style="background:#93c5fd"></span>Pagaria mais, desde que fosse</span>
+          <span class="leg-item"><span class="leg-dot" style="background:#bfdbfe"></span>Pagaria um pouco mais</span>
+          <span class="leg-item"><span class="leg-dot" style="background:#dbeafe"></span>Só levo em especializada</span>
+          <span class="leg-item"><span class="leg-dot" style="background:#eff6ff"></span>Só se mesmo preço</span>
+          <span class="leg-item"><span class="leg-dot" style="background:#a78bfa"></span>Tem que ser mais barato</span>
+        </div>
+        <div class="chart-wrap" style="height:360px"><canvas id="c2a" role="img" aria-label="Disposição a pagar por renda"></canvas></div>
+      </div>
+    </div>
+    <div id="t2b" class="tab-panel">
+      <div class="chart-block reveal">
+        <h3>Distribuição geral de disposição a pagar</h3>
+        <div class="ch-sub">Todos os 107 respondentes</div>
+        <div class="chart-wrap" style="height:300px"><canvas id="c2b" role="img" aria-label="Distribuição geral de pagamento"></canvas></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WAVE -->
+<svg viewBox="0 0 1440 60" xmlns="http://www.w3.org/2000/svg" style="display:block;background:#00205e;margin-bottom:-1px">
+  <path d="M0,20 C360,70 1080,0 1440,40 L1440,60 L0,60 Z" fill="#f0f4ff"/>
+</svg>
+
+<!-- SECTION 3: RECEIOS × GÊNERO -->
+<section id="receios">
+  <svg class="geo-waves" style="top:50px;right:-60px;width:350px" viewBox="0 0 350 350">
+    <path d="M350,0 C200,100 300,250 100,350" stroke="#0126fb" stroke-width="50" fill="none" stroke-linecap="round"/>
+    <path d="M350,50 C220,130 290,270 130,350" stroke="#00205e" stroke-width="25" fill="none" stroke-linecap="round"/>
+  </svg>
+  <div class="section-inner">
+    <div class="section-label reveal">Cruzamento 03 · Q15 × Q21</div>
+    <h2 class="section-title reveal">Receios ao usar o serviço<br>× Gênero</h2>
+    <p class="section-sub reveal">Homens e mulheres têm preocupações distintas ao contratar serviços mecânicos? Os dados revelam uma diferença marcante.</p>
+
+    <div class="insight-grid">
+      <div class="insight-card reveal">
+        <div class="ic-num">60%</div>
+        <div class="ic-label">Mulheres temem segurança/confiança</div>
+        <div class="ic-desc">33 de 55 mulheres (60%) apontam insegurança no profissional como principal receio — o maior gap de gênero da pesquisa.</div>
+      </div>
+      <div class="insight-card reveal">
+        <div class="ic-num">48%</div>
+        <div class="ic-label">Homens também temem segurança</div>
+        <div class="ic-desc">24 de 50 homens (48%) compartilham a preocupação com confiança — mas em proporção menor que as mulheres.</div>
+      </div>
+      <div class="insight-card reveal">
+        <div class="ic-num">22%</div>
+        <div class="ic-label">Mulheres preocupadas com qualidade</div>
+        <div class="ic-desc">12 de 55 mulheres citam qualidade do serviço como receio — sugerindo demanda por certificação e avaliações visíveis.</div>
+      </div>
+      <div class="insight-card reveal">
+        <div class="ic-num">24%</div>
+        <div class="ic-label">Homens sem receios</div>
+        <div class="ic-desc">12 de 50 homens dizem não ter receios — quase o dobro da proporção feminina (11%). Oportunidade de foco em confiança.</div>
+      </div>
+    </div>
+
+    <div class="tabs reveal" id="tabs3">
+      <button class="tab-btn active" data-tab="t3a">Barras agrupadas</button>
+      <button class="tab-btn" data-tab="t3b">Proporção %</button>
+    </div>
+    <div id="t3a" class="tab-panel active">
+      <div class="chart-block reveal">
+        <h3>Receios por tipo e gênero</h3>
+        <div class="ch-sub">Contagens absolutas — Feminino (n=55) · Masculino (n=50)</div>
+        <div class="legend">
+          <span class="leg-item"><span class="leg-dot" style="background:#0126fb"></span>Feminino</span>
+          <span class="leg-item"><span class="leg-dot" style="background:#93c5fd"></span>Masculino</span>
+        </div>
+        <div class="chart-wrap" style="height:320px"><canvas id="c3a" role="img" aria-label="Receios por gênero absolutos"></canvas></div>
+      </div>
+    </div>
+    <div id="t3b" class="tab-panel">
+      <div class="chart-block reveal">
+        <h3>Proporção de receios dentro de cada gênero</h3>
+        <div class="ch-sub">% dentro do próprio gênero</div>
+        <div class="legend">
+          <span class="leg-item"><span class="leg-dot" style="background:#0126fb"></span>Feminino</span>
+          <span class="leg-item"><span class="leg-dot" style="background:#93c5fd"></span>Masculino</span>
+        </div>
+        <div class="chart-wrap" style="height:320px"><canvas id="c3b" role="img" aria-label="Receios por gênero percentuais"></canvas></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WAVE -->
+<svg viewBox="0 0 1440 60" xmlns="http://www.w3.org/2000/svg" style="display:block;background:#f0f4ff;margin-bottom:-1px">
+  <path d="M0,40 C480,0 960,70 1440,20 L1440,60 L0,60 Z" fill="#00205e"/>
+</svg>
+
+<!-- SECTION 4: CONFIANÇA × GÊNERO -->
+<section id="confianca" class="dark-section">
+  <svg class="geo-waves" style="top:0;right:0;width:400px;opacity:0.07" viewBox="0 0 400 400">
+    <path d="M400,0 Q100,200 400,400" stroke="white" stroke-width="100" fill="none"/>
+    <path d="M400,60 Q160,200 400,340" stroke="white" stroke-width="50" fill="none"/>
+  </svg>
+  <div class="section-inner">
+    <div class="section-label reveal">Cruzamento 04 · Q16 × Q21</div>
+    <h2 class="section-title reveal">O que gera confiança<br>× Gênero</h2>
+    <p class="section-sub reveal">Quais fatores constroem credibilidade no serviço? Os top 5 combinações mais citadas por gênero.</p>
+
+    <div class="insight-grid">
+      <div class="insight-card reveal">
+        <div class="ic-num">#1</div>
+        <div class="ic-label">Garantia do serviço (14 citações)</div>
+        <div class="ic-desc">O fator isolado mais citado. 8 mulheres e 5 homens valorizam a garantia — elemento essencial do produto.</div>
+      </div>
+      <div class="insight-card reveal">
+        <div class="ic-num">#1</div>
+        <div class="ic-label">Indicação de conhecidos (14 citações)</div>
+        <div class="ic-desc">Empatado em primeiro, a indicação pessoal ainda governa a decisão — prova social boca-a-boca é chave.</div>
+      </div>
+      <div class="insight-card reveal">
+        <div class="ic-num">18%</div>
+        <div class="ic-label">Mulheres preferem indicação</div>
+        <div class="ic-desc">10 de 55 mulheres (18%) citam indicação de conhecidos sozinha — maior confiança em redes pessoais.</div>
+      </div>
+      <div class="insight-card reveal">
+        <div class="ic-num">16%</div>
+        <div class="ic-label">Homens preferem prof. certificado + indicação</div>
+        <div class="ic-desc">8 de 50 homens combinam certificação profissional com indicação — perfil mais exigente em credenciais.</div>
+      </div>
+    </div>
+
+    <div class="chart-block reveal">
+      <h3>Top 8 combinações de fatores de confiança por gênero</h3>
+      <div class="ch-sub">Seleção múltipla — até 2 fatores (n=107)</div>
+      <div class="legend">
+        <span class="leg-item"><span class="leg-dot" style="background:#60a5fa"></span>Feminino</span>
+        <span class="leg-item"><span class="leg-dot" style="background:#a78bfa"></span>Masculino</span>
+      </div>
+      <div class="chart-wrap" style="height:420px"><canvas id="c4" role="img" aria-label="Fatores de confiança por gênero"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<svg viewBox="0 0 1440 60" xmlns="http://www.w3.org/2000/svg" style="display:block;background:#00205e;margin-bottom:-1px">
+  <path d="M0,0 C360,60 1080,0 1440,50 L1440,60 L0,60 Z" fill="#00123a"/>
+</svg>
+<footer>Pesquisa de mercado · Manutenção Mecânica · Salvador, BA · 107 respondentes · 2026</footer>
+
+<script>
+// ── SCROLL REVEAL ──
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('visible'); } });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// ── TABS ──
+document.querySelectorAll('.tabs').forEach(tabGroup => {
+  tabGroup.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      tabGroup.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const target = btn.dataset.tab;
+      document.querySelectorAll('.tab-panel').forEach(p => {
+        p.classList.toggle('active', p.id === target);
+      });
+    });
+  });
+});
+
+const NAVY = '#00205e', BLUE = '#0126fb', LBLUE = '#6ea8fe', LLBLUE = '#b0c4f8';
+const gridColor = 'rgba(0,32,94,0.07)';
+const gridColorDark = 'rgba(255,255,255,0.1)';
+
+const baseOpts = (dark=false) => ({
+  responsive: true, maintainAspectRatio: false,
+  plugins: { legend: { display: false } },
+  scales: {
+    x: { ticks: { color: dark ? 'rgba(255,255,255,0.65)' : '#5a6a9a', font: { size: 11 } }, grid: { color: dark ? gridColorDark : gridColor }, border: { color: 'transparent' } },
+    y: { ticks: { color: dark ? 'rgba(255,255,255,0.65)' : '#5a6a9a', font: { size: 11 } }, grid: { color: dark ? gridColorDark : gridColor }, border: { color: 'transparent' } }
+  }
+});
+
+// ── CHART 1A: stacked % ──
+new Chart(document.getElementById('c1a'), {
+  type: 'bar',
+  data: {
+    labels: ['18–25\n(n=25)','26–35\n(n=33)','36–45\n(n=26)','46–55\n(n=12)','56–65\n(n=8)','65+\n(n=3)'],
+    datasets: [
+      { label:'Sim',      data:[40,69.7,69.2,33.3,25,33.3], backgroundColor: BLUE, borderWidth:0 },
+      { label:'Às vezes', data:[56,24.2,23.1,41.7,50,0],    backgroundColor: LBLUE, borderWidth:0 },
+      { label:'Não',      data:[4,6.1,7.7,25,25,66.7],      backgroundColor: LLBLUE, borderWidth:0 }
+    ]
+  },
+  options: { ...baseOpts(), plugins:{legend:{display:false}}, scales:{
+    x:{ stacked:true, ticks:{color:'#5a6a9a',font:{size:11}}, grid:{display:false} },
+    y:{ stacked:true, max:100, ticks:{callback:v=>v+'%',color:'#5a6a9a',font:{size:11}}, grid:{color:gridColor} }
+  }, responsive:true, maintainAspectRatio:false }
+});
+
+// ── CHART 1B: grouped abs ──
+new Chart(document.getElementById('c1b'), {
+  type: 'bar',
+  data: {
+    labels: ['18–25','26–35','36–45','46–55','56–65','65+'],
+    datasets: [
+      { label:'Sim',      data:[10,23,18,4,2,1],  backgroundColor: BLUE, borderWidth:0, borderRadius:4 },
+      { label:'Às vezes', data:[14,8,6,5,4,0],    backgroundColor: LBLUE, borderWidth:0, borderRadius:4 },
+      { label:'Não',      data:[1,2,2,3,2,2],     backgroundColor: LLBLUE, borderWidth:0, borderRadius:4 }
+    ]
+  },
+  options: { ...baseOpts(), responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{ x:{ticks:{color:'#5a6a9a',font:{size:11}},grid:{display:false}}, y:{ticks:{color:'#5a6a9a',font:{size:11}},grid:{color:gridColor}} }
+  }
+});
+
+// ── CHART 2A: renda × pagamento ──
+const rendaLabels = ['Acima 15SM\n(n=20)','Até 1SM\n(n=2)','1–3SM\n(n=7)','10–15SM\n(n=20)','3–5SM\n(n=20)','5–10SM\n(n=33)','Pref. não\ninformar (n=5)'];
+new Chart(document.getElementById('c2a'), {
+  type: 'bar',
+  data: {
+    labels: rendaLabels,
+    datasets: [
+      { label:'Depende do tipo', data:[4,1,1,3,4,13,1], backgroundColor:'#60a5fa', borderWidth:0, borderRadius:3 },
+      { label:'Pagaria mais',    data:[7,1,1,11,8,4,3],  backgroundColor:'#93c5fd', borderWidth:0, borderRadius:3 },
+      { label:'Um pouco mais',   data:[6,0,5,6,8,12,1],  backgroundColor:'#bfdbfe', borderWidth:0, borderRadius:3 },
+      { label:'Só especializada',data:[0,0,0,0,0,1,0],   backgroundColor:'#dbeafe', borderWidth:0, borderRadius:3 },
+      { label:'Só mesmo preço',  data:[2,0,0,0,0,3,0],   backgroundColor:'#eff6ff', borderWidth:0, borderRadius:3 },
+      { label:'Mais barato',     data:[1,0,0,0,0,0,0],   backgroundColor:'#a78bfa', borderWidth:0, borderRadius:3 },
+    ]
+  },
+  options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}},
+    scales:{
+      x:{ stacked:true, ticks:{color:'rgba(255,255,255,0.65)',font:{size:10}}, grid:{display:false} },
+      y:{ stacked:true, ticks:{color:'rgba(255,255,255,0.65)',font:{size:11}}, grid:{color:gridColorDark} }
+    }
+  }
+});
+
+// ── CHART 2B: geral disposição ──
+new Chart(document.getElementById('c2b'), {
+  type: 'doughnut',
+  data: {
+    labels:['Depende do tipo','Pagaria mais','Um pouco mais','Só especializada','Só mesmo preço','Mais barato'],
+    datasets:[{ data:[27,35,38,1,5,1],
+      backgroundColor:['#60a5fa','#93c5fd','#bfdbfe','#dbeafe','#eff6ff','#a78bfa'],
+      borderWidth:2, borderColor:'rgba(0,32,94,0.6)'
+    }]
+  },
+  options:{ responsive:true, maintainAspectRatio:false, cutout:'60%',
+    plugins:{ legend:{display:true, position:'right',
+      labels:{ color:'rgba(255,255,255,0.75)', font:{size:11}, boxWidth:12 }
+    } }
+  }
+});
+
+// ── CHART 3A: receios absolutos ──
+const receioLabels = ['Não teria\nreceios','Qualidade\ndo serviço','Segurança/\nConfiança','Preço'];
+new Chart(document.getElementById('c3a'), {
+  type:'bar',
+  data:{
+    labels: receioLabels,
+    datasets:[
+      { label:'Feminino',  data:[6,12,33,4],  backgroundColor: BLUE, borderWidth:0, borderRadius:5 },
+      { label:'Masculino', data:[12,10,24,4], backgroundColor: LBLUE, borderWidth:0, borderRadius:5 }
+    ]
+  },
+  options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}},
+    scales:{ x:{ticks:{color:'#5a6a9a',font:{size:11}},grid:{display:false}}, y:{ticks:{color:'#5a6a9a',font:{size:11}},grid:{color:gridColor}} }
+  }
+});
+
+// ── CHART 3B: receios % ──
+new Chart(document.getElementById('c3b'), {
+  type:'bar',
+  data:{
+    labels: receioLabels,
+    datasets:[
+      { label:'Feminino',  data:[10.9,21.8,60.0,7.3],  backgroundColor: BLUE, borderWidth:0, borderRadius:5 },
+      { label:'Masculino', data:[24.0,20.0,48.0,8.0],  backgroundColor: LBLUE, borderWidth:0, borderRadius:5 }
+    ]
+  },
+  options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}},
+    scales:{ x:{ticks:{color:'#5a6a9a',font:{size:11}},grid:{display:false}},
+      y:{ ticks:{callback:v=>v+'%',color:'#5a6a9a',font:{size:11}}, grid:{color:gridColor}, max:70 } }
+  }
+});
+
+// ── CHART 4: confiança × gênero (top 8) ──
+const confLabels = [
+  'Garantia do serviço',
+  'Indicação de\nconhecidos',
+  'Aval. + Garantia +\nProf. cert.',
+  'Aval. + Prof. cert. +\nIndicação',
+  'Garantia +\nIndicação',
+  'Aval. + Indicação',
+  'Prof. cert. +\nIndicação',
+  'Aval. + Garantia'
+];
+new Chart(document.getElementById('c4'), {
+  type:'bar',
+  data:{
+    labels: confLabels,
+    datasets:[
+      { label:'Feminino',  data:[8,10,5,4,5,6,5,0], backgroundColor:'#60a5fa', borderWidth:0, borderRadius:4 },
+      { label:'Masculino', data:[5,4,4,4,7,4,8,5],  backgroundColor:'#a78bfa', borderWidth:0, borderRadius:4 }
+    ]
+  },
+  options:{ indexAxis:'y', responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}},
+    scales:{
+      x:{ ticks:{color:'rgba(255,255,255,0.65)',font:{size:11}}, grid:{color:gridColorDark} },
+      y:{ ticks:{color:'rgba(255,255,255,0.7)',font:{size:11}}, grid:{display:false} }
+    }
+  }
+});
+</script>
+</body>
+</html>
